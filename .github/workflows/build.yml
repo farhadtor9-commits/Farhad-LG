@@ -1,0 +1,22 @@
+
+name: Build Farhad LG
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Find project ZIP
+        run: |
+          echo "Searching project files..."
+          find . -type f -iname "*.zip" -print
+
+      - name: Check project files
+        run: |
+          find . -maxdepth 5 -type f | head -200
