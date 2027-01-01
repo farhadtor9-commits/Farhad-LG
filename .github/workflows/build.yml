@@ -1,8 +1,11 @@
 
-name: Build Farhad LG APK
+name: Build Lion Remote APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
@@ -12,29 +15,76 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Locate ZIP
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project ZIP
         run: |
-          ZIP_FILE=$(find . -type f -iname "Farhad LG.zip" | head -n 1)
-          if [ -z "$ZIP_FILE" ]; then
+          ZIP=$(find . -maxdepth 2 -type f -iname "*.zip" | head -n 1)
+          if [ -z "$ZIP" ]; then
             echo "ZIP NOT FOUND"
             exit 1
           fi
-          echo "ZIP_FILE=$ZIP_FILE" >> $GITHUB_ENV
-          echo "Found: $ZIP_FILE"
-
-      - name: Extract ZIP
-        run: |
-          mkdir -p project
-          unzip -o "$ZIP_FILE" -d project
-          echo "PROJECT CONTENTS:"
-          find project -maxdepth 4 -type f | head -200
-
-      - name: Detect project type
-        run: |
-          if [ -f project/package.json ]; then
-            echo "WEB PROJECT FOUND"
-          elif find project -name gradlew | grep -q .; then
-            echo "ANDROID PROJECT FOUND"
-          else
-            echo "PROJECT TYPE NOT IDENTIFIED"
+          mkdir project
+          unzip -q "$ZIP" -d project
+          PKG=$(find project -name package.json -not -path "*/node_modules/*" | head -n 1)
+          if [ -z "$PKG" ]; then
+            echo "package.json NOT FOUND"
+            exit 1
           fi
+          echo "PROJECT_DIR=$(dirname "$PKG")" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        run: |
+          cd "$PROJECT_DIR"
+          npm install
+          npm run build
+
+      - name: Configure Capacitor
+        run: |
+          cd "$PROJECT_DIR"
+
+          if [ -d dist ]; then
+            WEB_DIR=dist
+          elif [ -d build ]; then
+            WEB_DIR=build
+          else
+            echo "WEB BUILD DIRECTORY NOT FOUND"
+            exit 1
+          fi
+
+          npm install @capacitor/core @capacitor/android
+          npm install --save-dev @capacitor/cli
+
+          echo "{\"appId\":\"com.farhad.lionremote\",\"appName\":\"Lion Remote\",\"webDir\":\"$WEB_DIR\"}" > capacitor.config.json
+
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR/android"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lion-Remote-APK
+          path: project/**/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
