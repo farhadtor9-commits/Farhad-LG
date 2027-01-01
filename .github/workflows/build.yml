@@ -1,5 +1,5 @@
 
-name: Build Farhad LG
+name: Build Farhad LG APK
 
 on:
   workflow_dispatch:
@@ -12,11 +12,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Find project ZIP
+      - name: Locate ZIP
         run: |
-          echo "Searching project files..."
-          find . -type f -iname "*.zip" -print
+          ZIP_FILE=$(find . -type f -iname "Farhad LG.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ZIP NOT FOUND"
+            exit 1
+          fi
+          echo "ZIP_FILE=$ZIP_FILE" >> $GITHUB_ENV
+          echo "Found: $ZIP_FILE"
 
-      - name: Check project files
+      - name: Extract ZIP
         run: |
-          find . -maxdepth 5 -type f | head -200
+          mkdir -p project
+          unzip -o "$ZIP_FILE" -d project
+          echo "PROJECT CONTENTS:"
+          find project -maxdepth 4 -type f | head -200
+
+      - name: Detect project type
+        run: |
+          if [ -f project/package.json ]; then
+            echo "WEB PROJECT FOUND"
+          elif find project -name gradlew | grep -q .; then
+            echo "ANDROID PROJECT FOUND"
+          else
+            echo "PROJECT TYPE NOT IDENTIFIED"
+          fi
