@@ -54,7 +54,11 @@ jobs:
 
           echo "PROJECT_DIR=$(dirname "$PKG")" >> "$GITHUB_ENV"
 
-      - name: Install dependencies
+            - name: Install dependencies
+        run: |
+          cd "$PROJECT_DIR"
+          npm install --legacy-peer-deps
+          npm run build
         run: |
           cd "$PROJECT_DIR"
           npm install
