@@ -1,0 +1,20 @@
+
+name: Inspect Farhad LG ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Inspect ZIP
+        run: |
+          echo "ZIP CONTENTS:"
+          unzip -l "Farhad LG.zip"
