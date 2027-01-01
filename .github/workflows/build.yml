@@ -1,5 +1,4 @@
 
-
 name: Build Farhad LG APK
 
 on:
@@ -26,36 +25,34 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
           packages: platform-tools
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
-          packages: platform-tools
-
-      - name: Accept Android Licenses
-        run: yes | sdkmanager --licenses || true
 
       - name: Extract project ZIP
         run: |
           ZIP=$(find . -maxdepth 2 -type f -iname "*.zip" | head -n 1)
+
           if [ -z "$ZIP" ]; then
             echo "ZIP NOT FOUND"
             exit 1
           fi
-          mkdir project
+
+          mkdir -p project
           unzip -q "$ZIP" -d project
+
           PKG=$(find project -name package.json -not -path "*/node_modules/*" | head -n 1)
+
           if [ -z "$PKG" ]; then
             echo "package.json NOT FOUND"
             exit 1
           fi
-          echo "PROJECT_DIR=$(dirname "$PKG")" >> $GITHUB_ENV
+
+          echo "PROJECT_DIR=$(dirname "$PKG")" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: |
@@ -66,6 +63,7 @@ jobs:
       - name: Configure Capacitor
         run: |
           cd "$PROJECT_DIR"
+
           if [ -d dist ]; then
             WEB_DIR=dist
           elif [ -d build ]; then
