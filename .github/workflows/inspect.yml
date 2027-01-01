@@ -1,5 +1,5 @@
 
-name: Inspect Farhad LG ZIP
+name: Find Farhad LG ZIP
 
 on:
   workflow_dispatch:
@@ -12,19 +12,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install unzip
-        run: sudo apt-get update && sudo apt-get install -y unzip
-
-      - name: Check ZIP file
+      - name: Find ZIP file
         run: |
-          echo "Checking ZIP..."
-          ls -lah
-          unzip -t "Farhad LG.zip"
+          echo "SEARCHING FOR ZIP FILES..."
+          find . -type f -iname "*.zip" -print
 
-      - name: List ZIP contents
-        run: |
-          echo "ZIP CONTENTS:"
-          unzip -l "Farhad LG.zip"
+          echo "ALL FILES:"
+          find . -type f -print
