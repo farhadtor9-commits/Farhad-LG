@@ -1,0 +1,20 @@
+
+name: Find ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find files
+        run: |
+          echo "ZIP FILES:"
+          find . -type f -iname "*.zip"
+          echo "PROJECT FILES:"
+          find . -maxdepth 4 -type f
